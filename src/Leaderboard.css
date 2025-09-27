@@ -1,0 +1,65 @@
+.leaderboard-card {
+  background: #1f1f1f;
+  padding: 2rem;
+  border-radius: 12px;
+  margin: 5px;
+  margin-left: 20%;
+  margin-right: 20%;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  text-align: center;
+}
+
+.leaderboard-card h2 {
+  margin: 0;
+  color: white;
+}
+
+.leaderboard-card p {
+  color: #aaa;
+  margin: 5px;
+}
+
+.leaderboard-entry {
+  display: flex;
+  align-items: center;
+  background: #1a1a1a;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  padding: 10px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.rank {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #333;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  box-shadow: 0 0px 8px rgba(0,0,0,0.5);
+}
+
+.info {
+  flex: 1;
+  text-align: left;
+  margin-left: 10px;
+}
+
+.name {
+  color: white;
+  font-weight: bold;
+}
+
+.hours {
+  color: #888;
+  font-size: 14px;
+}
+
+.updated {
+  margin-top: 15px;
+  font-size: 12px;
+  color: #777;
+}
