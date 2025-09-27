@@ -53,7 +53,7 @@ function WeeklyChart({ selectedUser }) {
   // Anaswar -> white, Hari -> yellow, others -> dim grey
   const colorMap = {
     Anaswar: "#ffffffff", // white
-    Hari: "#4824a1ff",    // yellow (matches your UI button color)
+    Hari: "#e9f108ff",    // yellow (matches your UI button color)
   };
   // ------------------------------------------------------
 
