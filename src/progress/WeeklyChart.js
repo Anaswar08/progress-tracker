@@ -27,7 +27,6 @@ function WeeklyChart({ selectedUser }) {
   const [sessions, setSessions] = useState([]);
 
   useEffect(() => {
-    // 🔥 Realtime listener for sessions collection
     const unsub = onSnapshot(collection(db, "sessions"), (snapshot) => {
       const allSessions = snapshot.docs.map((doc) => doc.data());
       setSessions(allSessions);
@@ -37,56 +36,67 @@ function WeeklyChart({ selectedUser }) {
 
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-  // Aggregate hours per day per user
-  const userTotals = {}; // { userName: [hMon, hTue, ...] }
+  // ✅ Determine start (Mon) and end (Sun) of the current week
+  const now = new Date();
+  const currentDay = now.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+  const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() + diffToMonday);
+  startOfWeek.setHours(0, 0, 0, 0);
+
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 7);
+  endOfWeek.setHours(0, 0, 0, 0);
+
+  // ✅ Prepare data arrays for both users
+  const userData = Array(7).fill(0);
+  const otherData = Array(7).fill(0);
 
   sessions.forEach((s) => {
-    const day = new Date(s.date).getDay(); // 0=Sun, 6=Sat
-    const idx = day === 0 ? 6 : day - 1; // shift to Mon-Sun
-    const hours = s.duration / 3600;
+    const sessionDate = new Date(s.date);
+    if (sessionDate >= startOfWeek && sessionDate < endOfWeek) {
+      const day = sessionDate.getDay(); // 0=Sun, 6=Sat
+      const idx = day === 0 ? 6 : day - 1; // shift to Mon-Sun
+      const hours = s.duration / 3600;
 
-    if (!userTotals[s.user]) userTotals[s.user] = Array(7).fill(0);
-    userTotals[s.user][idx] += hours;
-  });
-
-  // ---------- QUICK FIX: explicit color mapping ----------
-  // Anaswar -> white, Hari -> yellow, others -> dim grey
-  const colorMap = {
-    Anaswar: "#ffffffff", // white
-    Hari: "#ffffff8b",    // yellow (matches your UI button color)
-  };
-  // ------------------------------------------------------
-
-  // Build datasets; apply colors from colorMap (or fallback)
-  const datasets = Object.entries(userTotals).map(([user, data]) => {
-    const color = colorMap[user] || "rgba(200,200,200,0.5)"; // default dim grey
-
-    return {
-      label: user,
-      data,
-      fill: false,
-      borderColor: color,
-      backgroundColor: color,
-      tension: 0.3,
-      pointRadius: 5,
-      pointBackgroundColor: color,
-      pointBorderColor: color,
-      pointBorderWidth: 2,
-    };
+      if (s.user === selectedUser) {
+        userData[idx] += hours;
+      } else {
+        otherData[idx] += hours;
+      }
+    }
   });
 
   const data = {
     labels: days,
-    datasets,
+    datasets: [
+      {
+        data: userData,
+        borderColor: selectedUser === "Anaswar" ? "#ffffff" : "#ffffff84", // white if Anaswar, yellow if Hari
+        backgroundColor: selectedUser === "Anaswar" ? "#ffffffff" : "#ffffff85",
+        tension: 0.3,
+        pointRadius: 5,
+        pointBackgroundColor: selectedUser === "Anaswar" ? "#ffffff" : "#ffffff84",
+        pointBorderColor: selectedUser === "Anaswar" ? "#ffffff" : "#ffffff84",
+        pointBorderWidth: 2,
+      },
+      {
+        data: otherData,
+        borderColor: "rgba(255, 255, 255, 1)",
+        backgroundColor: "rgba(255, 255, 255, 1)",
+        tension: 0.3,
+        pointRadius: 5,
+        pointBackgroundColor: "rgba(255, 255, 255, 0.98)",
+        pointBorderColor: "rgba(200,200,200,0.4)",
+        pointBorderWidth: 2,
+      },
+    ],
   };
 
   const options = {
     responsive: true,
     plugins: {
-      legend: {
-        display: true,
-        labels: { color: "#ffffff" },
-      },
+      legend: { display: false },
       title: {
         display: true,
         text: "Weekly Progress",
@@ -95,7 +105,7 @@ function WeeklyChart({ selectedUser }) {
       },
       tooltip: {
         callbacks: {
-          label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(2)} hrs`,
+          label: (ctx) => `${ctx.raw.toFixed(2)} hrs`,
         },
       },
     },
@@ -107,6 +117,7 @@ function WeeklyChart({ selectedUser }) {
       y: {
         ticks: { color: "#ffffff" },
         grid: { color: "rgba(255, 255, 255, 0.05)" },
+        beginAtZero: true, // always start from 0
       },
     },
   };
